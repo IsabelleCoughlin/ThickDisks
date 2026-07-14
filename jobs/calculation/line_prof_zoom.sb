@@ -1,0 +1,35 @@
+#!/bin/bash
+#SBATCH --job-name=line_prof
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=01:00:00
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=4G
+#SBATCH --mail-user=cougig23@wfu.edu
+#SBATCH --mail-type=END,FAIL
+
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+BASE="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt"
+cd "$BASE"
+
+SPIN=0.0
+DISK_DIR="${BASE}/outputs/lineprof_disk_2/a0.0_i0.5/"
+LP_DIR="${BASE}/outputs/emissivity_plots/"
+OUT_DIR="${BASE}/outputs/line_profiles_2/15_20/"
+
+mkdir -p "$OUT_DIR"
+
+
+for THICKNESS in 0 1 2 3
+do
+    echo "Making line profile for thickness index ${THICKNESS}"
+
+    python scripts/calculations/line_prof_zooms.py \
+        "$SPIN" \
+        "$THICKNESS" \
+        "$DISK_DIR" \
+        "$LP_DIR" \
+        "$OUT_DIR"
+done

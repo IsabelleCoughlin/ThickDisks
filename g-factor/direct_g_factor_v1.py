@@ -60,11 +60,26 @@ specRadius = (projectedRadius)[iRcut]
 meanEnergy = stats.binned_statistic(specRadius, specEnergy, 'mean', sampleRadii)
 
 #Plotting the mean energy as a function of the radius
-pl.plot(medianRadii, meanEnergy[0], color = 'k')
-pl.axvline(rIn, color = 'g')
+#pl.plot(medianRadii, meanEnergy[0], color = 'k')
+#pl.axvline(rIn, color = 'g')
+#pl.yscale('log')
+#pl.xscale('log')
+#pl.xlim([1.,100.])
+#pl.show()
+
+#np.save(outFile, np.array([specEnergy, specRadius]))
+figFile = outFile.replace(".npy", ".png")
+
+pl.figure(figsize=(7, 5))
+pl.plot(medianRadii, meanEnergy[0], color='k')
+pl.axvline(rIn, color='g', linestyle='--')
 pl.yscale('log')
 pl.xscale('log')
-pl.xlim([1.,100.])
-pl.show()
+pl.xlim([1., 100.])
+pl.xlabel(r"$\rho\ [r_g]$")
+pl.ylabel("Mean energy / g-factor")
+pl.tight_layout()
+pl.savefig(figFile, dpi=200)
+pl.close()
 
 np.save(outFile, np.array([specEnergy, specRadius]))

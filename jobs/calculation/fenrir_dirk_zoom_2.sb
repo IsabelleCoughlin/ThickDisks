@@ -1,0 +1,83 @@
+#!/bin/bash
+#SBATCH --job-name=fenrir_disk
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=04:00:00
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=4G
+#SBATCH --mail-user=cougig23@wfu.edu
+#SBATCH --mail-type=END,FAIL
+
+N=800
+NPROC=4
+
+NTHICK=4
+H0_MIN=0.0
+
+# a values and matching maximum disk thickness for mdot=0.3
+A_VALUES=("0.0" "0.9" "0.99")
+H0_MAX_VALUES=("15.7368" "5.78" "3.41")
+
+# inclinations: i=15,30,60 degrees, passed as cos(i)
+COS_INCL_VALUES=("0.9659258" "0.8660254" "0.5")
+
+run_case () {
+    A="$1"
+    COS_INCL="$2"
+    H0_MAX="$3"
+
+    OUT_BASE="${BASE}/outputs/lineprof_disk_3/a${A}_i${COS_INCL}"
+    mkdir -p "$OUT_BASE"
+
+    run_zoom () {
+        ZOOM_NAME="$1"
+        IMG_SIZE="$2"
+
+        OUT_DIR="${OUT_BASE}/${ZOOM_NAME}"
+        mkdir -p "$OUT_DIR"
+
+        PREFIX_NAME="disk_${ZOOM_NAME}_a${A}_i${COS_INCL}"
+        OUT_PREFIX="${OUT_DIR}/${PREFIX_NAME}"
+
+        echo "Running a=${A}, cos(i)=${COS_INCL}, ${ZOOM_NAME}, IMG_SIZE=${IMG_SIZE}"
+
+        pids=()
+        for IPROC in $(seq 0 $((NPROC-1)))
+        do
+            PROC_PREFIX="${OUT_PREFIX}_proc${IPROC}"
+
+            "${BASE}/bin/fenrir_disk" \
+                "$N" "$NPROC" "$IPROC" \
+                "$A" "$COS_INCL" \
+                "$NTHICK" "$H0_MAX" "$H0_MIN" \
+                "$IMG_SIZE" "$PROC_PREFIX" &
+            pids+=($!)
+        done
+
+        wait "${pids[@]}"
+
+        for T in 0 1 2 3
+        do
+            cat "${OUT_PREFIX}"_*_"${T}".txt > "${OUT_DIR}/${PREFIX_NAME}_cat${T}.txt"
+
+            python "${BASE}/diskimg_multi_slurm/txt_to_npy_diskimg.py" \
+                "${OUT_DIR}/${PREFIX_NAME}_cat${T}.txt" \
+                "${OUT_DIR}/${PREFIX_NAME}_cat${T}.npy"
+        done
+    }
+
+    run_zoom zoom1 30
+    run_zoom zoom2 70
+    run_zoom zoom3 210
+}
+
+for IDX in "${!A_VALUES[@]}"
+do
+    A="${A_VALUES[$IDX]}"
+    H0_MAX="${H0_MAX_VALUES[$IDX]}"
+
+    for COS_INCL in "${COS_INCL_VALUES[@]}"
+    do
+        run_case "$A" "$COS_INCL" "$H0_MAX"
+    done
+done

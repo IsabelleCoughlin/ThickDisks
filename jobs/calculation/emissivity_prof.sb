@@ -1,0 +1,123 @@
+#!/bin/bash
+#SBATCH --job-name=irradiation_profiles_1
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=08:00:00
+#SBATCH --cpus-per-task=4
+#SBATCH --mail-user=cougig23@wfu.edu
+#SBATCH --mail-type=ALL
+#SBATCH --mem=64G
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/corona_new
+
+
+num_photons=16000000
+num_threads=4
+
+param_file="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/jobs/test_corona_params.txt"
+machine_name="test"
+
+mkdir -p /deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs
+output_path="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0_${num_photons}"
+
+mkdir -p $output_path
+
+
+
+# for a = 0, 15.74
+# for a = 0.9, 5.78
+# for a = 0.99, 3.41
+
+initThickness=15.74 #5.78
+finalThickness=0.0
+numThickness=4
+
+numRadBins=50
+ 
+numHeights=1
+
+heightIndex=1
+
+while IFS=' ' read -ra line
+do
+	spin_val=${line[0]}
+	height_val=${line[1]}
+	echo ${line[0]} ${line[1]}
+
+	dummy_i=0
+	pids=()
+	while [ $dummy_i -lt $num_threads ]
+	do
+		/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/bin/fenrir_lp $num_photons $num_threads $dummy_i $spin_val $height_val $numThickness $initThickness $finalThickness "${output_path}/${machine_name}_corona_test" &
+		pids+=($!)
+		dummy_i=$((dummy_i+1))
+	done
+	wait ${pids[*]}
+
+    dummy_j=0
+    while [ $dummy_j -lt $numThickness ]
+    do
+        dummy_k=0
+        pids=()
+        while [ $dummy_k -lt $num_threads ] && [ $dummy_j -lt $numThickness ]
+        do
+            cat ${output_path}/${machine_name}_corona_test_${dummy_j}_* > ${output_path}/${machine_name}_corona_test_cat${dummy_j}.txt &
+            pids+=($!)
+            dummy_j=$((dummy_j+1))
+            dummy_k=$((dummy_k+1))
+        done
+        wait ${pids[*]}
+    done
+
+    rm -f ${output_path}/${machine_name}_corona_test_*_*.txt
+
+    dummy_j=0
+    while [ $dummy_j -lt $numThickness ]
+    do
+        dummy_k=0
+        pids=()
+        while [ $dummy_k -lt $num_threads ] && [ $dummy_j -lt $numThickness ]
+        do
+            python txt_to_npy_corona.py ${output_path}/${machine_name}_corona_test_cat${dummy_j}.txt ${output_path}/${machine_name}_corona_test_cat${dummy_j}.npy &
+            pids+=($!)
+            dummy_k=$((dummy_k+1))
+            dummy_j=$((dummy_j+1))
+        done
+        wait ${pids[*]}
+    done
+
+    rm -f ${output_path}/${machine_name}_corona_test_cat*.txt
+
+	dummy_j=0
+	while [ $dummy_j -lt $numThickness ]
+	do
+		dummy_k=0
+		pids=()
+		while [ $dummy_k -lt $num_threads ] && [ $dummy_j -lt $numThickness ]
+		do
+			python emissivity_calc_auto.py ${output_path}/ ${machine_name}_corona_test_cat ${machine_name}_corona_test_hist $dummy_j $spin_val $height_val $numRadBins &
+			pids+=($!)
+			dummy_k=$((dummy_k+1))
+			dummy_j=$((dummy_j+1))
+		done
+		wait ${pids[*]}
+	done
+
+	#rm -f ${output_path}/${machine_name}_corona_test_cat*.npy
+
+	#python lp_fits_auto_v1.py ${spin_val} ${height_val} ${numThickness} ${output_path}/ ${machine_name}_corona_test_hist test_ ${heightIndex}
+
+	#rm -f ${output_path}/${machine_name}_corona_test_hist*.npy
+
+	heightIndex=$((heightIndex+1))
+
+	if [ $heightIndex -gt $numHeights ]
+	then
+		heightIndex=1
+	fi
+
+	echo done
+done < $param_file
+
+#python lp_fits_combine_auto_v1.py ${output_path}/ test_ ${numHeights} ${initThickness} ${finalThickness} ${numThickness} ${param_file} ${machine_name}_combine.fits

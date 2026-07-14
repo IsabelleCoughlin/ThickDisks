@@ -1,0 +1,71 @@
+#!/bin/bash
+#SBATCH --job-name=fenrir_disk
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=01:00:00
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=4G
+#SBATCH --mail-user=cougig23@wfu.edu
+#SBATCH --mail-type=END,FAIL
+
+: '
+This is code that runs the ray tracing for NTHICk number of varying thicknesses from the disk
+to the observer. To follow up, must run another plotting file such as
+
+- figure_4_plot.sb to see the reshift mapping in x,y
+- : to see the intensity maps
+- : to create line profiles
+
+
+To directly recreate figure 4 from the paper use
+
+N=800
+NPROC=8
+A=0.0
+COS_INCL=0.5
+NTHICK=4
+H0_MAX=15.7368
+H0_MIN=0.0
+IMG_SIZE=80
+OUT_DIR="diskimg/output_fig4"
+OUT_PREFIX="${OUT_DIR}/fig4_disk"
+
+
+
+'
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt
+
+N=800
+NPROC=8
+
+A=0.0
+COS_INCL=0.5
+NTHICK=4
+H0_MAX=15.7368
+H0_MIN=0.0
+
+IMG_SIZE=80
+ZOOM_NAME="zoom1"
+
+OUT_DIR="outputs/output_fig45"
+OUT_PREFIX="${OUT_DIR}/fig4_disk_a${A}_i${COS_INCL}"
+
+pids=()
+for IPROC in $(seq 0 $((NPROC-1))); do
+    ./bin/fenrir_disk \
+      $N $NPROC $IPROC \
+      $A $COS_INCL \
+      $NTHICK $H0_MAX $H0_MIN \
+      $IMG_SIZE "${OUT_PREFIX}_${IPROC}" &
+    pids+=($!)
+done
+
+wait ${pids[*]}
+
+echo "Ray tracing done"
+
+echo "Done"
+ls -lh ${OUT_DIR}ß

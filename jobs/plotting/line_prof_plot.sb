@@ -1,0 +1,20 @@
+#!/bin/bash
+#SBATCH --job-name=fenrir_fig4
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=00:10:00
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=1G
+#SBATCH --mail-user=cougig23@wfu.edu
+#SBATCH --mail-type=END,FAIL
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt
+
+python scripts/plotting/line_prof_plot.py \
+    outputs/line_profiles_2/15_20/lineprofiles_a0_i60_h3_4.png \
+    outputs/line_profiles_2/15_20/line_disk_a0_i60_h3_thickness0.txt \
+    outputs/line_profiles_2/15_20/line_disk_a0_i60_h3_thickness1.txt \
+    outputs/line_profiles_2/15_20/line_disk_a0_i60_h3_thickness2.txt \
+    outputs/line_profiles_2/15_20/line_disk_a0_i60_h3_thickness3.txt

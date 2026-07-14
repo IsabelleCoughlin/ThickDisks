@@ -1,0 +1,28 @@
+#!/bin/bash
+#SBATCH --job-name=plot_emissivity_1
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=00:05:00
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=1G
+
+# This slurm file creates like Figure 5 from the paper
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt
+
+mkdir -p outputs/output_fig5_2
+
+python scripts/plotting/energy_intensity_maps.py \
+  outputs/output_fig5_2/intensity_maps_5.png 0.0 \
+  outputs/output_fig45/fig4_disk_a0.0_i0.5_cat0.npy \
+  outputs/output_fig45/fig4_disk_a0.0_i0.5_cat1.npy \
+  outputs/output_fig45/fig4_disk_a0.0_i0.5_cat2.npy \
+  outputs/output_fig45/fig4_disk_a0.0_i0.5_cat3.npy \
+  outputs/outputs/output/emissivity_files_a0_i_60_h3/test_corona_test_hist0.npy \
+  outputs/outputs/output/emissivity_files_a0_i_60_h3/test_corona_test_hist1.npy \
+  outputs/outputs/output/emissivity_files_a0_i_60_h3/test_corona_test_hist2.npy \
+  outputs/outputs/output/emissivity_files_a0_i_60_h3/test_corona_test_hist3.npy
+
+echo "Done plotting emissivity profiles"

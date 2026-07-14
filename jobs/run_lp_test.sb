@@ -1,0 +1,29 @@
+#!/bin/bash
+#SBATCH --job-name=irradiation_profiles
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=00:30:00
+#SBATCH --cpus-per-task=1
+#SBATCH --mail-user=cougig23@wfu.edu
+#SBATCH --mail-type=ALL
+#SBATCH --mem=2G
+
+cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection
+source env/load_xray_env.sh
+
+mkdir -p "$PROJECT/outputs" "$PROJECT/logs"
+
+cd "$FENRIR_DIR"
+
+# lamppost corona-to-disk tracer
+/usr/bin/time -v "$PROJECT/bin/fenrir_lp" \
+    500 \
+    1 \
+    0 \
+    0.5 \
+    10.0 \
+    2 \
+    0.3 \
+    0.0 \
+    "$PROJECT/outputs/slurm_lp_test"
+

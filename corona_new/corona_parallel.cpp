@@ -24,6 +24,7 @@ int main(int argc, char* argv[]){
 	photonPerProc = n/totProcs; //number of photons per instance
 	
     //Opening file that will be the output
+    std::string outFileName;
     outFileName = argv[4]; //taking name as input from user
     std::ofstream myfile;  //Defining the output file to be written to.
     myfile.open (outFileName);  //Opening the output file.

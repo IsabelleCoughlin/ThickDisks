@@ -75,7 +75,7 @@ diskHitSwitch = data[10]
 #print np.max(x)/np.pi
 
 rIn = rIsco(a)
-rOut = 150.
+rOut = 100 #150.
 #print rIsco(a)
 
 #iRcut = np.where(np.logical_and(projectedRadius > rIn,projectedRadius < rOut, diskHitSwitch > 0.5))
@@ -124,7 +124,8 @@ while (l < nBins):
 		dDelta[l] = np.max(deltaInBin) - np.min(deltaInBin)
 		binDelta[l] = np.mean(deltaInBin)
 		grAreaInBin = grArea(radInBin,thetaInBin,drArray[l],a,dThetaArray[l])
-		fluxInBin = (1./(gammaInBin*grAreaInBin))*np.sin(deltaInBin)#*(energyInBin**(specIndex))#*np.sin(deltaInBin)
+		#fluxInBin = (1./(gammaInBin*grAreaInBin))*np.sin(deltaInBin)*(energyInBin**(specIndex))#*np.sin(deltaInBin)
+		fluxInBin = (1./(gammaInBin*grAreaInBin)) * (energyInBin**specIndex) # Bella change
 		fluxArray[l] = np.sum(fluxInBin)#*drArray[l]
 	else:
 		fluxInBin = 0.
@@ -132,5 +133,7 @@ while (l < nBins):
 		binDelta[l] = 0.
 	l+=1
 
-outArray = np.array([[binLimArray[:-1],fluxArray,binDelta],a,hCorona])
+#outArray = np.array([[binLimArray[:-1],fluxArray,binDelta],a,hCorona])
+# bella: changed for numpy agreement updates
+outArray = np.array([[binLimArray[:-1], fluxArray, binDelta], a, hCorona], dtype=object)
 np.save(outFile, outArray)

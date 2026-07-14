@@ -1,0 +1,96 @@
+#!/bin/bash
+#SBATCH --job-name=fenrir_disk
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=04:00:00
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=8G
+#SBATCH --mail-user=cougig23@wfu.edu
+#SBATCH --mail-type=END,FAIL
+
+: '
+This is code that runs the ray tracing for NTHICk number of varying thicknesses from the disk
+to the observer. To follow up, must run another plotting file such as
+
+- figure_4_plot.sb to see the reshift mapping in x,y
+- : to see the intensity maps
+- : to create line profiles
+
+
+To directly recreate figure 4 from the paper use
+
+N=800
+NPROC=8
+A=0.0
+COS_INCL=0.5
+NTHICK=4
+H0_MAX=15.7368
+H0_MIN=0.0
+IMG_SIZE=80
+OUT_DIR="diskimg/output_fig4"
+OUT_PREFIX="${OUT_DIR}/fig4_disk"
+
+'
+
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+BASE="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt"
+cd "$BASE"
+
+N=3000
+NPROC=4
+
+A=0.99
+COS_INCL=0.5 #0.5
+
+NTHICK=4
+H0_MAX=3.41 #5.78 #15.7368
+H0_MIN=0.0
+
+
+OUT_BASE="${BASE}/outputs/lineprof_disk_3/a${A}_i${COS_INCL}"
+mkdir -p "$OUT_BASE"
+
+run_zoom () {
+    ZOOM_NAME="$1"
+    IMG_SIZE="$2"
+
+    OUT_DIR="${OUT_BASE}/${ZOOM_NAME}"
+    mkdir -p "$OUT_DIR"
+
+    PREFIX_NAME="disk_${ZOOM_NAME}_a${A}_i${COS_INCL}"
+    OUT_PREFIX="${OUT_DIR}/${PREFIX_NAME}"
+
+    
+
+    echo "Running ${ZOOM_NAME}, IMG_SIZE=${IMG_SIZE}"
+
+    pids=()
+    for IPROC in $(seq 0 $((NPROC-1)))
+    do
+        PROC_PREFIX="${OUT_PREFIX}_proc${IPROC}"
+
+        "${BASE}/bin/fenrir_disk" \
+            "$N" "$NPROC" "$IPROC" \
+            "$A" "$COS_INCL" \
+            "$NTHICK" "$H0_MAX" "$H0_MIN" \
+            "$IMG_SIZE" "$PROC_PREFIX" &
+        pids+=($!)
+    done
+
+    wait "${pids[@]}"
+
+    for T in 0 1 2 3
+    do
+        cat "${OUT_PREFIX}"_*_"${T}".txt > "${OUT_DIR}/${PREFIX_NAME}_cat${T}.txt"
+
+        python "${BASE}/diskimg_multi_slurm/txt_to_npy_diskimg.py" \
+            "${OUT_DIR}/${PREFIX_NAME}_cat${T}.txt" \
+            "${OUT_DIR}/${PREFIX_NAME}_cat${T}.npy"
+    done
+}
+
+run_zoom zoom1 30
+run_zoom zoom2 70
+run_zoom zoom3 210

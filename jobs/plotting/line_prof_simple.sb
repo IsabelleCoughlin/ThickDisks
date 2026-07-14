@@ -1,0 +1,20 @@
+#!/bin/bash
+#SBATCH --job-name=line_prof
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=01:00:00
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=4G
+#SBATCH --mail-user=cougig23@wfu.edu
+#SBATCH --mail-type=END,FAIL
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt
+
+
+#python scripts/calculations/create_lineprof.py 
+python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/plot_all_lines.py
+
+echo "Done"
+ls -lh ${OUT_DIR}

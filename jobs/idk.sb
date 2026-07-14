@@ -1,0 +1,11 @@
+#!/bin/bash
+#SBATCH --job-name=check_disk
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=00:05:00
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=2G
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/idk.py

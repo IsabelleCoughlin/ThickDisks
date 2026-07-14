@@ -1,0 +1,36 @@
+#!/bin/bash
+#SBATCH --job-name=plot_emissivity_1
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=00:05:00
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=1G
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/localmodels/fenrir_rt/corona_new
+
+A=0
+H=3
+
+OUTDIR="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p${A}_h${H}p0_1400000"
+
+mkdir -p $OUTDIR
+
+mkdir -p $OUTDIR/plots
+
+# plots them one at a time
+#python plot_emissivity.py output/test_corona_test_hist0.npy output/plots/emissivity_hist0.png
+#python plot_emissivity.py output/test_corona_test_hist1.npy output/plots/emissivity_hist1.png
+#python plot_emissivity.py output/test_corona_test_hist2.npy output/plots/emissivity_hist2.png
+#python plot_emissivity.py output/test_corona_test_hist2.npy output/plots/emissivity_hist4.png
+
+# plots them all on the same graph
+python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/plotting/plot_emissivity_multi.py \
+  $OUTDIR/plots/emissivity_a0p${A}_h${H}p0.png ${A}\
+  $OUTDIR/test_corona_test_hist0.npy \
+  $OUTDIR/test_corona_test_hist1.npy \
+  $OUTDIR/test_corona_test_hist2.npy \
+  $OUTDIR/test_corona_test_hist3.npy
+
+echo "Done plotting emissivity profiles"
