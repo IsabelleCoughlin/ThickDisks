@@ -1,11 +1,15 @@
 #!/bin/bash
-#SBATCH --job-name=check_disk
+#SBATCH --job-name=fenrir_fig4
 #SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
 #SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
 #SBATCH --time=00:05:00
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=2G
+#SBATCH --mail-user=cougig23@wfu.edu
+#SBATCH --mail-type=END,FAIL
 
 source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
 
-python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/idk.py
+cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt
+
+python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/check_disk.py

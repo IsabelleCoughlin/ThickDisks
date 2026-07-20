@@ -24,17 +24,24 @@ plt.rcParams.update({
     "xtick.minor.size": 5,
     "ytick.minor.size": 5,
 
-    "xtick.labelsize": 20,
-    "ytick.labelsize": 20,
-    "axes.labelsize": 15,
+    "xtick.labelsize": 15,
+    "ytick.labelsize": 15,
+    "axes.labelsize": 10,
 })
 
 # python plot_emissivity_multi.py output_plot.png hist0.npy hist1.npy hist2.npy ...
+
+
 def rIsco(a):
-	z1 = 1 + (((1-(a*a))**(1./3.))*(((1+a)**(1./3.))+((1-a)**(1./3.))))
-	z2 = ((3*(a*a))+(z1*z1))**0.5
-	rOut = 3+z2-(((3-z1)*(3+z1+(2.*z2)))**0.5)
-	return rOut
+    z1 = 1.0 + (1.0 - a*a)**(1.0/3.0) * (
+        (1.0 + a)**(1.0/3.0) + (1.0 - a)**(1.0/3.0)
+    )
+    z2 = (3.0*a*a + z1*z1)**0.5
+    if a < 0:
+        return 3.0 + z2 + ((3.0 - z1) * (3.0 + z1 + 2.0*z2))**0.5
+    return 3.0 + z2 - ((3.0 - z1) * (3.0 + z1 + 2.0*z2))**0.5
+
+
 
 
 outfile = sys.argv[1]
@@ -54,32 +61,6 @@ labels = [
 
 
 colors = ["blue", "red", "gray", "black"]
-'''
-plt.figure(figsize=(5, 5))
-risco = rIsco(a)
-
-for i, infile in enumerate(infiles):
-    data = np.load(infile, allow_pickle=True)
-    rho = np.array(data[0][0], dtype=float)
-    flux = np.array(data[0][1], dtype=float)
-
-
-    label = labels[i]
-    color = colors[i]
-    good = (rho >= risco)
-    plt.loglog(rho[good], flux[good], lw=2, color=color, label=label)
-    
-
-plt.axvline(risco, color="k", ls="--", lw=1.2, alpha=0.7)
-plt.xlabel(r"$\rho\ [r_g]$")
-plt.ylim(0.001, 10**6)
-plt.xlim(1, 50)
-plt.ylabel("Irradiation Flux [Arbitrary Units]")
-plt.legend(frameon=False)
-plt.tight_layout()
-plt.savefig(outfile, dpi=200)
-'''
-
 
 fig, ax = plt.subplots(figsize=(5, 5))
 risco = rIsco(a)
@@ -114,8 +95,8 @@ ax.yaxis.set_major_formatter(
 
 
 
-ax.set_xlabel(r"$\rho\ [r_g]$", fontsize=18)
-ax.set_ylabel("Irradiation Flux [Arbitrary Units]", fontsize=18)
+ax.set_xlabel(r"$\rho\ [r_g]$", fontsize=10)
+ax.set_ylabel("Irradiation Flux [Arbitrary Units]", fontsize=10)
 
 ax.xaxis.set_major_locator(ticker.LogLocator(base=10.0, numticks=10))
 
@@ -124,8 +105,8 @@ ax.xaxis.set_minor_locator(
     ticker.LogLocator(base=10.0, subs=np.arange(2, 10), numticks=100)
 )
 ax.yaxis.set_minor_locator(
-    ticker.LogLocator(base=10.0, subs=np.arange(2, 10), numticks=100)
-)
+    ticker.LogLocator(base=10.0, subs=np.arange(2, 10))
+) 
 
 ax.xaxis.set_minor_formatter(ticker.NullFormatter())
 ax.yaxis.set_minor_formatter(ticker.NullFormatter())
@@ -135,7 +116,7 @@ ax.tick_params(
     direction="in",
     length=10,
     width=3,
-    labelsize=26,
+    labelsize=10,
     top=False,
     right=False,
 )

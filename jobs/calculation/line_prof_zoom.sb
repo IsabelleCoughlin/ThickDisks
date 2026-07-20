@@ -14,10 +14,10 @@ source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
 BASE="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt"
 cd "$BASE"
 
-SPIN=0.0
-DISK_DIR="${BASE}/outputs/lineprof_disk_2/a0.0_i0.5/"
+SPIN=0.9
+DISK_DIR="${BASE}/outputs/lineprof_disk_3/a0.9_i0.5/"
 LP_DIR="${BASE}/outputs/emissivity_plots/"
-OUT_DIR="${BASE}/outputs/line_profiles_2/15_20/"
+OUT_DIR="${BASE}/outputs/line_profiles_3/15_22/"
 
 mkdir -p "$OUT_DIR"
 

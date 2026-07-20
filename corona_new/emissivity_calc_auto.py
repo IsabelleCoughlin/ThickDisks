@@ -75,7 +75,7 @@ diskHitSwitch = data[10]
 #print np.max(x)/np.pi
 
 rIn = rIsco(a)
-rOut = 100 #150.
+rOut = 30 #100 #150.
 #print rIsco(a)
 
 #iRcut = np.where(np.logical_and(projectedRadius > rIn,projectedRadius < rOut, diskHitSwitch > 0.5))
@@ -89,14 +89,17 @@ specGamma = (gamma)[iRcut]#[weirdCut]
 specDelta = np.pi - x[iRcut]
 
 #binLimArray = np.logspace(np.log10(rIn),np.log10(rOut),nBins,endpoint=False)
-logBinWidth = (np.log10(rOut) - np.log10(rIn))/(nBins-1)
-binLimArray = [(np.log10(rIn)-(logBinWidth)) + logBinWidth*i for i in range(nBins)]
-binLimArray.append(np.log10(rOut)+logBinWidth)
-binLimArray = 10.**(np.array(binLimArray))
+#logBinWidth = (np.log10(rOut) - np.log10(rIn))/(nBins-1)
+#binLimArray = [(np.log10(rIn)-(logBinWidth)) + logBinWidth*i for i in range(nBins)]
+#binLimArray.append(np.log10(rOut)+logBinWidth)
+#binLimArray = 10.**(np.array(binLimArray))
+binLimArray = np.logspace(np.log10(rIn), np.log10(rOut), nBins + 1)
+specBin = np.sqrt(binLimArray[:-1] * binLimArray[1:])
+drArray = binLimArray[1:] - binLimArray[:-1]
 
 #binLimArray = np.linspace(rIn,rOut,nBins,endpoint=False)
-specBin = np.zeros(nBins)
-drArray = np.zeros(nBins)
+#specBin = np.zeros(nBins)
+#drArray = np.zeros(nBins)
 dThetaArray = np.zeros(nBins)
 numArray = np.zeros(nBins)
 fluxArray = np.zeros(nBins)
@@ -106,11 +109,14 @@ binDelta = np.zeros(nBins)
 l = 0
 #print specHist[1]
 while (l < nBins):
+	#rMinBin = binLimArray[l]
+	#rMaxBin = binLimArray[l+1]
 	rMinBin = binLimArray[l]
-	rMaxBin = binLimArray[l+1]
+	rMaxBin = binLimArray[l + 1]
 	specBin[l] = (rMinBin+rMaxBin)/2.
 	drArray[l] = rMaxBin-rMinBin
-	iInBin = np.where(np.logical_and(specRadius > rMinBin, specRadius < rMaxBin))
+	#iInBin = np.where(np.logical_and(specRadius > rMinBin, specRadius < rMaxBin))
+	iInBin = np.where((specRadius >= rMinBin) & (specRadius < rMaxBin))
 	radInBin = specRadius[iInBin]
 	#drArray[l-1] = np.max(radInBin)-np.min(radInBin)
 	thetaInBin = specTheta[iInBin]
@@ -132,8 +138,11 @@ while (l < nBins):
 		fluxArray[l] = 0.
 		binDelta[l] = 0.
 	l+=1
+	
 
 #outArray = np.array([[binLimArray[:-1],fluxArray,binDelta],a,hCorona])
 # bella: changed for numpy agreement updates
-outArray = np.array([[binLimArray[:-1], fluxArray, binDelta], a, hCorona], dtype=object)
+#outArray = np.array([[binLimArray[:-1], fluxArray, binDelta], a, hCorona], dtype=object)
+outArray = np.array([[specBin, fluxArray, binDelta], a, hCorona], dtype=object)
+
 np.save(outFile, outArray)

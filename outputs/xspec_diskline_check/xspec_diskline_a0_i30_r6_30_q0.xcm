@@ -1,0 +1,16 @@
+query yes
+chatter 5
+cpd /null
+dummyrsp 0.01 12.8 4096 lin
+model diskline
+6.4
+0.0
+6.0
+30.0
+30.0
+1.0
+setplot energy
+iplot model
+wdata xspec_diskline_a0_i30_r6_30_q0
+exit
+exit

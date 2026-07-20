@@ -12,9 +12,32 @@ source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
 
 cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt
 
+#file_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/lineprof_disk_3/a0.0_i0.5
+file_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/output_fig47
+emis_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0_15000000_150_bins
+#emis_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0
+python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/line_prof_zero.py lineaart_r3_2_0.0_0.5_nor_3000.png 0.0001 103 \
+  ${file_dir}/fig4_disk_a0.0001_i0.5_cat0.npy \
+  ${file_dir}/fig4_disk_a0.0001_i0.5_cat1.npy \
+  ${file_dir}/fig4_disk_a0.0001_i0.5_cat2.npy \
+  ${file_dir}/fig4_disk_a0.0001_i0.5_cat3.npy 
+
+#  ${emis_dir}/test_corona_test_hist0.npy \
+#  ${emis_dir}/test_corona_test_hist1.npy \
+#  ${emis_dir}/test_corona_test_hist2.npy \
+#  ${emis_dir}/test_corona_test_hist3.npy
+
+#  python compare_fenrir_lineaart.py \
+#    fenrir_vs_lineaart.png \
+#    0.0001 \
+#    103 \
+#    disk_cat0.npy \
+#    disk_cat1.npy \
+#    disk_cat2.npy \
+#    disk_cat3.npy
 
 #python scripts/calculations/create_lineprof.py 
-python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/plot_all_lines.py
+#python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/plot_all_lines.py
 
 echo "Done"
 ls -lh ${OUT_DIR}

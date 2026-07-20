@@ -4,7 +4,7 @@
 #SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
 #SBATCH --time=01:00:00
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=4G
+#SBATCH --mem=16G
 #SBATCH --mail-user=cougig23@wfu.edu
 #SBATCH --mail-type=END,FAIL
 
@@ -12,10 +12,10 @@ source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
 
 cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt
 
-OUT_DIR="outputs/output_fig45"
+OUT_DIR="outputs/output_fig47"
 OUT_PREFIX="${OUT_DIR}/fig4_disk"
 
-A=0.9
+A=0.0001
 COS_INCL=0.5
 
 FILE_PREFIX="${OUT_DIR}/fig4_disk_a${A}_i${COS_INCL}"
@@ -23,7 +23,7 @@ FILE_PREFIX="${OUT_DIR}/fig4_disk_a${A}_i${COS_INCL}"
 # comment out if needed to convert .txt to .npy
 for T in 0 1 2 3
 do
-    cat "${FILE_PREFIX}"_*_"${T}".txt > "${OUT_DIR}/fig4_disk_a0.9_i0.5_cat${T}.txt"
+    cat "${FILE_PREFIX}"_*_"${T}".txt > "${OUT_DIR}/fig4_disk_a0.0001_i0.5_cat${T}.txt"
     python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/diskimg_multi_slurm/txt_to_npy_diskimg.py \
         "${FILE_PREFIX}_cat${T}.txt" \
         "${FILE_PREFIX}_cat${T}.npy"
@@ -32,11 +32,11 @@ do
 done
 
 python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/plotting/plot_4.py \
-  "${OUT_DIR}/fig4_redshift_maps_a0.9_i0.5.png" 0.9 \
-  "${OUT_DIR}/fig4_disk_a0.9_i0.5_cat0.npy" \
-  "${OUT_DIR}/fig4_disk_a0.9_i0.5_cat1.npy" \
-  "${OUT_DIR}/fig4_disk_a0.9_i0.5_cat2.npy" \
-  "${OUT_DIR}/fig4_disk_a0.9_i0.5_cat3.npy"
+  "${OUT_DIR}/fig4_redshift_maps_a0.0001_i0.5.png" 0.0001 \
+  "${OUT_DIR}/fig4_disk_a0.0001_i0.5_cat0.npy" \
+  "${OUT_DIR}/fig4_disk_a0.0001_i0.5_cat1.npy" \
+  "${OUT_DIR}/fig4_disk_a0.0001_i0.5_cat2.npy" \
+  "${OUT_DIR}/fig4_disk_a0.0001_i0.5_cat3.npy"
 
 echo "Done"
 ls -lh ${OUT_DIR}

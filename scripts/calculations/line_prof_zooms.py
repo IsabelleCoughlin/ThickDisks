@@ -76,11 +76,11 @@ outDirectoryPath = sys.argv[5]
 
 inDiskFiles = [
 	diskDirectoryPath + 'zoom' + str(zoomLevel) + '/disk_zoom' + str(zoomLevel)
-	+ '_a0.0_i0.5_cat' + diskThicknessIndex + '.npy'
-	for zoomLevel in range(1,4)
+	+ '_a0.9_i0.5_cat' + diskThicknessIndex + '.npy'
+	for zoomLevel in range(1,3)
 ]
 
-inLpFile = lpDirectoryPath + 'a0p0_h3p0/test_corona_test_hist' + diskThicknessIndex + '.npy'
+inLpFile = lpDirectoryPath + 'a0p9_h3p0/test_corona_test_hist' + diskThicknessIndex + '.npy'
 
 print("inDiskFiles:")
 for f in inDiskFiles:
@@ -89,14 +89,14 @@ for f in inDiskFiles:
 print("inLpFile:")
 print(inLpFile)
 
-outLineFile = outDirectoryPath + 'line_disk_a0_i60_h3_thickness' + diskThicknessIndex + '.txt'
+outLineFile = outDirectoryPath + 'line_disk_a0p9_i60_h3_thickness' + diskThicknessIndex + '.txt'
 
 
-rInVals = [rIsco(a),10.,30.]
-rOutVals = [10.,30.,100.]
+rInVals = [rIsco(a),10.]#,30.]
+rOutVals = [10.,30.]#,100.]
 
 #Solid angle correction factors based on size of disk images. Calculated as relative size of solid angle of single pixel, relative largest image
-totalImageLengths = np.array([30., 70., 210.])
+totalImageLengths = np.array([30., 70.])#, 210.])
 solidAngCorrect = (totalImageLengths/totalImageLengths[-1])**2.
 
 

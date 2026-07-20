@@ -49,8 +49,8 @@ delRarray = radialSampleArray[1:] - radialSampleArray[:-1]
 minDelR = np.min(delRarray)
 if (delR > minDelR):
 	delR = minDelR
-	print "Correcting Delta R!"
-	print delR
+	print("Correcting Delta R!")
+	print(delR)
 del delRarray
 del minDelR
 
