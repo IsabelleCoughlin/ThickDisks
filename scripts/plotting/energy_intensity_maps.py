@@ -63,6 +63,13 @@ for disk_file, emiss_file in zip(disk_files, emiss_files):
     em_rho = em_rho[order]
     em_flux = em_flux[order]
     emiss = np.interp(rho, em_rho, em_flux, left=0.0, right=0.0)
+    emiss = np.interp(
+        rho,
+        em_rho,
+        em_flux,
+        left=em_flux[0],
+        right=0.0,
+    )
 
     intensity = emiss * g**4
     # set anything at or below zero to stay at zero

@@ -1,0 +1,19 @@
+#!/bin/bash
+#SBATCH --job-name=disk_img
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=00:05:00
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+BASE="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/plotting"
+cd "$BASE"
+
+python compare_graphs_1.py \
+    paper.png \
+    mine.png \
+    /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/disk_images/a0.0_i0.5_n2000/zoom2/disk_zoom2_a0.0_i0.5_n2000_size70_cat0.npy \
+    0.0 \
+    mdot03_comparison
