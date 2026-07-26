@@ -1,0 +1,97 @@
+#!/bin/bash
+#SBATCH --job-name=plot_emissivity_1
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=00:05:00
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=1G
+
+set -euo pipefail
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+FENRIR_DIR="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt"
+
+cd "${FENRIR_DIR}"
+A="0p99"
+A_val=0.99
+H="12p0"
+H_val=12.0
+COS_INC=0.96592582
+COS=0p965926982
+
+
+PROFILE_SCRIPT="${FENRIR_DIR}/scripts/calculations/convergence_check.py"
+
+#DISK_DIR="${FENRIR_DIR}/outputs/convergence_tests/a0.99_i0.965926_size80_N2000_new"
+DISK_DIR="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/grid_tests_line_profs/disks/a0.99_i0.96592582_size80_N2000"
+
+#EMISS_DIR="${FENRIR_DIR}/outputs/grid_tests_line_profiles/emissivities/a0p0_h3p0_N5000000_bins_150"
+#EMISS_DIR="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0_N500000_bins_150"
+EMISS_DIR="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/grid_tests_line_profs/emissivities/a0p99_h12p0_N5000000_bins_150" #"/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots_old/a0p99_h12p0_15000000_150_bins"
+PROFILE_DIR="${FENRIR_DIR}/outputs/bins_tests_300"
+
+mkdir -p "${PROFILE_DIR}"
+
+#for T in 0 1 2 3; do
+#    EMISS="${EMISS_DIR}/test_corona_test_hist${T}.npy"
+#
+#    # Accommodate either filename convention you have used.
+#    DISK_WITH_PREFIX="${DISK_DIR}/disk_a0.0_i0.5_size80_N2000_cat${T}.npy"
+#    DISK_WITHOUT_PREFIX="${DISK_DIR}/a0.0_i0.5_size80_N2000_cat${T}.npy"
+#
+#    if [[ -f "${DISK_WITH_PREFIX}" ]]; then
+#        DISK="${DISK_WITH_PREFIX}"
+#    elif [[ -f "${DISK_WITHOUT_PREFIX}" ]]; then
+#        DISK="${DISK_WITHOUT_PREFIX}"
+#    else
+#        echo "ERROR: could not find disk file for category ${T}" >&2
+#        exit 1
+#    fi
+
+#    PROFILE_OUT="${PROFILE_DIR}/profile_cat${T}.npz"
+#
+#    if [[ ! -f "${EMISS}" ]]; then
+#        echo "ERROR: missing emissivity file:" >&2
+#        echo "  ${EMISS}" >&2
+#        exit 1
+#    fi
+
+#    echo "=================================================="
+#    echo "Thickness category ${T}"
+#    echo "Disk:       ${DISK}"
+#    echo "Emissivity: ${EMISS}"
+#    echo "Output:     ${PROFILE_OUT}"
+#    echo "=================================================="
+
+#    python "${PROFILE_SCRIPT}" \
+#        "${PROFILE_OUT}" \
+#        0.0 \
+#        30.0 \
+#        80 \
+#        "${EMISS}" \
+#        "${DISK}"
+#done
+
+FENRIR_DIR="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt"
+
+SCRIPT="${FENRIR_DIR}/scripts/calculations/convergence_check.py"
+
+#DISK_DIR="${FENRIR_DIR}/outputs/convergence_tests/a0.0_i0.5_size220_N3144"
+
+#EMISS_DIR="${FENRIR_DIR}/outputs/convergence_tests/a0p0_h3p0_N5000000_bins_150"
+
+OUT_DIR="${FENRIR_DIR}/outputs/bins_tests_300"
+
+mkdir -p "${OUT_DIR}"
+
+for T in 0 1 2 3; do
+    python "${SCRIPT}" \
+      "${OUT_DIR}/profile_cat${T}_hist${T}.npz" \
+      0.99 30.0 80 \
+      "${EMISS_DIR}/test_corona_test_hist${T}.npy" \
+      "${DISK_DIR}/a0.99_i0.96592582_size80_N2000_cat${T}.npy"
+done
+echo
+echo "Created all thickness profiles:"
+#ls -lh "${PROFILE_DIR}"/profile_cat*.npz

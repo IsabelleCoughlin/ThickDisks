@@ -12,15 +12,22 @@ source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
 
 cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt
 
+A=0.0
+COS_INCL=0.5
+SIZE=80
+N=2000
+R_OUT=30.0
+
 #file_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/lineprof_disk_3/a0.0_i0.5
-file_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/output_fig47
-emis_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0_15000000_150_bins
+file_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/convergence_tests/a0.0_i0.5_size80_N2000
+#emis_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0_15000000_150_bins
+emis_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0_N500000_bins_50_mdot
 #emis_dir=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0
-python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/line_prof_zero.py lineaart_r3_2_0.0_0.5_nor_3000.png 0.0001 103 \
-  ${file_dir}/fig4_disk_a0.0001_i0.5_cat0.npy \
-  ${file_dir}/fig4_disk_a0.0001_i0.5_cat1.npy \
-  ${file_dir}/fig4_disk_a0.0001_i0.5_cat2.npy \
-  ${file_dir}/fig4_disk_a0.0001_i0.5_cat3.npy 
+python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/line_prof_zero.py mdot_size${SIZE}_N${N}.png 0.0 30.0 \
+  ${file_dir}/a0.0_i0.5_size${SIZE}_N${N}_cat0.npy \
+  ${file_dir}/a0.0_i0.5_size${SIZE}_N${N}_cat1.npy \
+  ${file_dir}/a0.0_i0.5_size${SIZE}_N${N}_cat2.npy \
+  ${file_dir}/a0.0_i0.5_size${SIZE}_N${N}_cat3.npy 
 
 #  ${emis_dir}/test_corona_test_hist0.npy \
 #  ${emis_dir}/test_corona_test_hist1.npy \

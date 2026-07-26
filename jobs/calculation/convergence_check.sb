@@ -1,0 +1,59 @@
+#!/bin/bash
+#SBATCH --job-name=convergence_check_N
+#SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
+#SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
+#SBATCH --time=00:10:00
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
+#SBATCH --mail-user=cougig23@wfu.edu
+#SBATCH --mail-type=END,FAIL
+
+
+
+
+source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
+
+cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt
+
+
+EMISS="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/convergence_tests/a0p0_h3p0_N1000000_150_bins/test_corona_test_hist3.npy"
+
+
+python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/convergence_check.py \
+  outputs/convergence_tests/profile_img80_N2000_e1000000_bins150_energy81_mdot_cat3.npz \
+  0.0 30 80 \
+  "/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/convergence_tests/a0p0_h3p0_N1000000_bins_150/test_corona_test_hist3.npy" \
+  outputs/convergence_tests/a0.0_i0.5_size80_N2000/a0.0_i0.5_size80_N2000_cat3.npy \
+  81
+
+
+#python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/convergence_check.py \
+#  outputs/convergence_tests/profile_img80_N2000_e1000000_bins150_energy61_cat2.npz \
+#  0.0 30 80 \
+#  "/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/convergence_tests/a0p0_h3p0_N1000000_bins_150/test_corona_test_hist2.npy" \
+#  outputs/convergence_tests/a0.0_i0.5_size80_N2000/a0.0_i0.5_size80_N2000_cat2.npy \
+#  61
+
+
+#python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/convergence_check.py \
+#  outputs/convergence_tests/profile_img80_N2000_e1000000_bins150_energy61_cat1.npz \
+#  0.0 30 80 \
+#  "/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/convergence_tests/a0p0_h3p0_N1000000_bins_150/test_corona_test_hist1.npy" \
+#  outputs/convergence_tests/a0.0_i0.5_size80_N2000/a0.0_i0.5_size80_N2000_cat1.npy \
+#  61
+
+
+#python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/convergence_check.py \
+#  outputs/convergence_tests/profile_img80_N2000_e1000000_bins150_energy61_cat0.npz \
+#  0.0 30 80 \
+#  "/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/convergence_tests/a0p0_h3p0_N1000000_bins_150/test_corona_test_hist0.npy" \
+#  outputs/convergence_tests/a0.0_i0.5_size80_N2000/a0.0_i0.5_size80_N2000_cat0.npy \
+#  61
+
+
+#python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/calculations/convergence_check.py \
+#  outputs/convergence_tests/profile_img80_N2000_e100000_bins150.npz \
+#  0.0 30 80 \
+#  "/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/convergence_tests/a0p0_h3p0_100000_150_bins/test_corona_test_hist3.npy" \
+#  outputs/convergence_tests/a0.0_i0.5_size80_N2000/a0.0_i0.5_size80_N2000_cat3.npy
+

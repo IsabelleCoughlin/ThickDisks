@@ -8,13 +8,14 @@
 
 source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
 
-cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/localmodels/fenrir_rt/corona_new
+cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/localmodels/fenrir_rt/corona_new_clean
 
-A=9
+A=0
 H=3
 # 15000000
 # /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0_100000_bin_lims_50_bins
-OUTDIR="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p${A}_h${H}p0_15000000_150_bins"
+#OUTDIR="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p${A}_h${H}p0_15000000_150_bins"
+OUTDIR=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p${A}_h${H}p0_N500000_bins_50_mdot
 
 mkdir -p $OUTDIR
 

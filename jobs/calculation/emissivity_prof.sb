@@ -12,14 +12,14 @@ source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
 cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/corona_new
 
 
-num_photons=100000 #15000000
+num_photons=5000000
 num_threads=4
 
 param_file="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/jobs/test_corona_params.txt"
 machine_name="test"
 
 mkdir -p /deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs
-output_path="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0_${num_photons}_bin_lims_50_bins"
+output_path="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p99_h12p0_N${num_photons}_bins_150"
 
 mkdir -p $output_path
 
@@ -29,11 +29,11 @@ mkdir -p $output_path
 # for a = 0.9, 5.78
 # for a = 0.99, 3.41
 
-initThickness=15.74 #5.78 #15.74 #5.78
+initThickness=3.41 #5.78 #15.74 #5.78
 finalThickness=0.0
 numThickness=4
 
-numRadBins=50
+numRadBins=150
  
 numHeights=1
 

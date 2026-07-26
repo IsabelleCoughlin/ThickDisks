@@ -104,8 +104,8 @@ for i in range(1,numberThickness+1):
 	combinedRadius = [fits.Column(name='r',format='150E',unit='GM/c^2', array = [row[0] for row in currentHDU])]
 	combinedHeight = [fits.Column(name='hgrid', format='{}E'.format(numberHeights), unit='GM/c^2', array = list(heightArray))]
 	combinedFlux = [fits.Column(name='h{}'.format(k+1),format='150E', unit = 'GM/c^2', array = fluxColumnList[k]) for k in range(numberHeights)]
-	combinedDel = [fits.Column(name='del{}'.format(k+1),format='150E', unit = 'deg', array = delColumnList[k]) for k in range(numberHeights)]
-	combinedDelInc = [fits.Column(name='del_inc{}'.format(k+1),format='150E', unit = 'deg', array = delIncColumnList[k]) for k in range(numberHeights)]
+	combinedDel = [fits.Column(name='del{}'.format(k+1),format='150E', unit = 'rad', array = delColumnList[k]) for k in range(numberHeights)]
+	combinedDelInc = [fits.Column(name='del_inc{}'.format(k+1),format='150E', unit = 'rad', array = delIncColumnList[k]) for k in range(numberHeights)]
 	cols = fits.ColDefs(combinedSpin + combinedHeight + combinedRadius + combinedFlux + combinedDel + combinedDelInc) #appending the column lists together
 	hdu = fits.BinTableHDU.from_columns(cols)
 	hdu.name = "l_h_" + str(i)

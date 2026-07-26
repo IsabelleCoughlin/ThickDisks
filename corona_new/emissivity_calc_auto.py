@@ -75,7 +75,7 @@ diskHitSwitch = data[10]
 #print np.max(x)/np.pi
 
 rIn = rIsco(a)
-rOut = 30 #100 #150.
+rOut = 100 #150.
 #print rIsco(a)
 
 #iRcut = np.where(np.logical_and(projectedRadius > rIn,projectedRadius < rOut, diskHitSwitch > 0.5))

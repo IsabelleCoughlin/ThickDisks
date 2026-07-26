@@ -1,6 +1,7 @@
 #include <cmath>
 
 //Function to calculate the disk scale height
+//returns the disk surface as a polar angle earlier representation where the hit disk condition must have been angular
 //double scaleHeightTheta(double radius, double theta){
 //  double scaleHTprojR = radius*std::sin(theta);
 //  if (scaleHTprojR < rIsco){

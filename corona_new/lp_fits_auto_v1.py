@@ -71,8 +71,9 @@ if not existBool:
 		deltaInc = np.zeros(nRadBins)
 		radiusColumn = fits.Column(name = 'r', format = '{}E'.format(nRadBins), unit = 'GM/c^2', array = [radius])
 		fluxColumn = fits.Column(name = 'h{}'.format(heightIndex), format = '{}E'.format(nRadBins), unit = 'GM/c^2', array = [flux])
-		deltaColumn = fits.Column(name = 'del{}'.format(heightIndex), format = '{}E'.format(nRadBins), unit = 'deg', array = [delta])
-		deltaIncColumn = fits.Column(name = 'del_inc{}'.format(heightIndex), format = '{}E'.format(nRadBins), unit = 'deg', array = [deltaInc])
+		# BELLA: Changed metadata to radians
+		deltaColumn = fits.Column(name = 'del{}'.format(heightIndex), format = '{}E'.format(nRadBins), unit = 'rad', array = [delta])
+		deltaIncColumn = fits.Column(name = 'del_inc{}'.format(heightIndex), format = '{}E'.format(nRadBins), unit = 'rad', array = [deltaInc])
 		cols = fits.ColDefs([radiusColumn,fluxColumn,deltaColumn,deltaIncColumn])
 		hdu = fits.BinTableHDU.from_columns(cols)
 
@@ -108,8 +109,8 @@ else:
 
 		radiusColumn = fits.Column(name = 'r', format = '{}E'.format(nRadBins), unit = 'GM/c^2', array = currentRadius)
 		fluxColumn = fits.Column(name = 'h1', format = '{}E'.format(nRadBins), unit = 'GM/c^2', array = currentFlux)
-		deltaColumn = fits.Column(name = 'del1', format = '{}E'.format(nRadBins), unit = 'deg', array = currentDelta)
-		deltaIncColumn = fits.Column(name = 'del_inc1', format = '{}E'.format(nRadBins), unit = 'deg', array = currentDeltaInc)
+		deltaColumn = fits.Column(name = 'del1', format = '{}E'.format(nRadBins), unit = 'rad', array = currentDelta)
+		deltaIncColumn = fits.Column(name = 'del_inc1', format = '{}E'.format(nRadBins), unit = 'rad', array = currentDeltaInc)
 		cols = fits.ColDefs([radiusColumn,fluxColumn,deltaColumn,deltaIncColumn])
 		newHDU = fits.BinTableHDU.from_columns(cols)
 		fitsData[i+1] = newHDU

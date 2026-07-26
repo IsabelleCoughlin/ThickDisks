@@ -1,42 +1,153 @@
 #!/bin/bash
-#SBATCH --job-name=fenrir_fig4
+#SBATCH --job-name=fenrir_merge
 #SBATCH --output=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.out
 #SBATCH --error=/deac/phy/cardenasGrp/cougig23/fenrir_reflection/logs/%x_%j.err
-#SBATCH --time=01:00:00
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=16G
+#SBATCH --time=00:10:00
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
 #SBATCH --mail-user=cougig23@wfu.edu
 #SBATCH --mail-type=END,FAIL
+
+set -euo pipefail
 
 source /deac/phy/cardenasGrp/cougig23/fenrir_reflection/env/load_xray_env.sh
 
 cd /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt
 
-OUT_DIR="outputs/output_fig47"
-OUT_PREFIX="${OUT_DIR}/fig4_disk"
+# ------------------------------------------------------------------
+# Parameters used to generate the files
+# ------------------------------------------------------------------
 
-A=0.0001
+A=0.0
 COS_INCL=0.5
+IMG_SIZE=80
+N=2000
 
-FILE_PREFIX="${OUT_DIR}/fig4_disk_a${A}_i${COS_INCL}"
+NPROC=8
+NTHICK=4
 
-# comment out if needed to convert .txt to .npy
-for T in 0 1 2 3
-do
-    cat "${FILE_PREFIX}"_*_"${T}".txt > "${OUT_DIR}/fig4_disk_a0.0001_i0.5_cat${T}.txt"
-    python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/diskimg_multi_slurm/txt_to_npy_diskimg.py \
-        "${FILE_PREFIX}_cat${T}.txt" \
-        "${FILE_PREFIX}_cat${T}.npy"
+OUT_DIR="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/convergence_tests/a${A}_i${COS_INCL}_size${IMG_SIZE}_N${N}"
 
-    #rm -f ${FILE_PREFIX}_*_${T}.txt ${FILE_PREFIX}_cat${T}.txt
+FILE_PREFIX="${OUT_DIR}/a${A}_i${COS_INCL}_size${IMG_SIZE}_N${N}"
+
+CONVERTER="/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/diskimg_multi_slurm/txt_to_npy_diskimg.py"
+
+EXPECTED_RAYS=$((N * N))
+
+echo "Output directory: ${OUT_DIR}"
+echo "File prefix:      ${FILE_PREFIX}"
+echo "Expected rays:    ${EXPECTED_RAYS}"
+echo "Thicknesses:      0 through $((NTHICK - 1))"
+echo
+
+mkdir -p "${OUT_DIR}"
+
+# ------------------------------------------------------------------
+# Merge and convert each thickness category
+# ------------------------------------------------------------------
+
+for T in $(seq 0 $((NTHICK - 1))); do
+    echo "=================================================="
+    echo "Processing thickness category ${T}"
+    echo "=================================================="
+
+    COMBINED_TXT="${FILE_PREFIX}_cat${T}.txt"
+    OUTPUT_BASE="${FILE_PREFIX}_cat${T}"
+    COMBINED_NPY="${OUTPUT_BASE}.npy"
+
+    # Remove only previously broken merged products.
+    # Do not remove the individual process files here.
+    rm -f -- "${COMBINED_TXT}" "${COMBINED_NPY}"
+
+    # Create a fresh empty combined file.
+    : > "${COMBINED_TXT}"
+
+    # Merge process files 0 through 7 for this thickness.
+    for IPROC in $(seq 0 $((NPROC - 1))); do
+        PART_FILE="${FILE_PREFIX}_${IPROC}_${T}.txt"
+
+        echo "Checking: ${PART_FILE}"
+
+        if [[ ! -s "${PART_FILE}" ]]; then
+            echo "ERROR: missing or empty process file:" >&2
+            echo "  ${PART_FILE}" >&2
+            exit 1
+        fi
+
+        PART_LINES=$(wc -l < "${PART_FILE}")
+        echo "  lines: ${PART_LINES}"
+
+        cat -- "${PART_FILE}" >> "${COMBINED_TXT}"
+    done
+
+    # ------------------------------------------------------------------
+    # Validate merged text file
+    # ------------------------------------------------------------------
+
+    COMBINED_LINES=$(wc -l < "${COMBINED_TXT}")
+
+    echo
+    echo "Merged file: ${COMBINED_TXT}"
+    echo "Merged lines: ${COMBINED_LINES}"
+    echo "Expected:     ${EXPECTED_RAYS}"
+
+    if (( COMBINED_LINES != EXPECTED_RAYS )); then
+        echo "ERROR: wrong number of rays in ${COMBINED_TXT}" >&2
+        echo "Expected ${EXPECTED_RAYS}, found ${COMBINED_LINES}" >&2
+        exit 1
+    fi
+
+    # ------------------------------------------------------------------
+    # Convert text file to NumPy
+    #
+    # Pass OUTPUT_BASE without .npy because np.save adds the extension.
+    # ------------------------------------------------------------------
+
+    python "${CONVERTER}" \
+        "${COMBINED_TXT}" \
+        "${OUTPUT_BASE}"
+
+    # ------------------------------------------------------------------
+    # Validate converted NumPy array
+    # ------------------------------------------------------------------
+
+    python -c "
+import numpy as np
+
+filename = r'${COMBINED_NPY}'
+expected = (9, ${EXPECTED_RAYS})
+
+data = np.load(filename, allow_pickle=True)
+
+print('NumPy file:', filename)
+print('Actual shape:', data.shape)
+print('Expected shape:', expected)
+
+if data.shape != expected:
+    raise SystemExit(
+        f'Invalid conversion: expected {expected}, received {data.shape}'
+    )
+
+print('Conversion passed for category ${T}')
+"
+
+    # ------------------------------------------------------------------
+    # Delete temporary text files only after successful validation
+    # ------------------------------------------------------------------
+
+    echo "Removing temporary text files for category ${T}"
+
+    for IPROC in $(seq 0 $((NPROC - 1))); do
+        rm -f -- "${FILE_PREFIX}_${IPROC}_${T}.txt"
+    done
+
+    rm -f -- "${COMBINED_TXT}"
+
+    echo "Created: ${COMBINED_NPY}"
+    echo
 done
 
-python /deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/scripts/plotting/plot_4.py \
-  "${OUT_DIR}/fig4_redshift_maps_a0.0001_i0.5.png" 0.0001 \
-  "${OUT_DIR}/fig4_disk_a0.0001_i0.5_cat0.npy" \
-  "${OUT_DIR}/fig4_disk_a0.0001_i0.5_cat1.npy" \
-  "${OUT_DIR}/fig4_disk_a0.0001_i0.5_cat2.npy" \
-  "${OUT_DIR}/fig4_disk_a0.0001_i0.5_cat3.npy"
+echo "All thickness categories converted successfully."
+echo
 
-echo "Done"
-ls -lh ${OUT_DIR}
+ls -lh "${FILE_PREFIX}"_cat*.npy

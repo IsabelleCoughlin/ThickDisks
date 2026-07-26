@@ -41,6 +41,7 @@ disk_files = sys.argv[4:8]
 
 # In your ordering, category 3 is the zero-thickness disk.
 fenrir_thin_file = disk_files[3]
+img_size = 80
 
 
 # ----------------------------------------------------------------------
@@ -146,6 +147,86 @@ def r_isco(spin):
     return 3.0 + z2 - root
 
 
+def load_emissivity(emiss_file):
+    em = np.load(emiss_file, allow_pickle=True)
+
+    em_rho = np.asarray(em[0][0], dtype=float).ravel()
+    em_flux = np.asarray(em[0][1], dtype=float).ravel()
+
+    good = np.isfinite(em_rho) & np.isfinite(em_flux)
+    em_rho = em_rho[good]
+    em_flux = em_flux[good]
+
+    order = np.argsort(em_rho)
+    return em_rho[order], em_flux[order]
+
+def check_screen_coverage(
+    disk,
+    outer_radius,
+    radius_index=8,
+):
+    """
+    Check whether the projected disk fits inside the Cartesian image.
+
+    radius_index=8 uses the cylindrical source radius, consistent with
+    the radial coordinate used for the emissivity and outer-disk cut.
+    """
+
+    g = np.asarray(disk[2], dtype=float).ravel()
+    radius = np.asarray(
+        disk[radius_index],
+        dtype=float,
+    ).ravel()
+
+    n_side = int(round(np.sqrt(radius.size)))
+
+    if n_side * n_side != radius.size:
+        raise ValueError(
+            f"{radius.size} rays cannot be reshaped into a square image."
+        )
+
+    g_grid = g.reshape(n_side, n_side)
+    radius_grid = radius.reshape(n_side, n_side)
+
+    sides = {
+        "bottom": (radius_grid[0, :], g_grid[0, :]),
+        "top": (radius_grid[-1, :], g_grid[-1, :]),
+        "left": (radius_grid[:, 0], g_grid[:, 0]),
+        "right": (radius_grid[:, -1], g_grid[:, -1]),
+    }
+
+    side_minima = {}
+
+    for side_name, (side_radius, side_g) in sides.items():
+        good = (
+            np.isfinite(side_radius)
+            & np.isfinite(side_g)
+            & (side_g > 0.0)
+        )
+
+        finite_fraction = np.mean(good)
+
+        if not np.any(good):
+            raise ValueError(
+                f"No valid rays were found on the {side_name} boundary."
+            )
+
+        side_minimum = np.min(side_radius[good])
+        side_minima[side_name] = side_minimum
+
+        print(
+            f"{side_name:>6} boundary: "
+            f"finite fraction={finite_fraction:.6f}, "
+            f"minimum source radius={side_minimum:.6f}"
+        )
+
+    safe_rmax = min(side_minima.values())
+
+    print("Requested disk outer radius:", outer_radius)
+    print("Fully covered radius:", safe_rmax)
+    print("Coverage passed:", safe_rmax >= outer_radius)
+
+    return safe_rmax
 # ----------------------------------------------------------------------
 # Construct FENRIR profile
 # ----------------------------------------------------------------------
@@ -155,6 +236,7 @@ def make_fenrir_line_profile(
     spin,
     outer_radius,
     bins,
+    img_size,
     q=3.0,
 ):
     """
@@ -164,7 +246,21 @@ def make_fenrir_line_profile(
         observed intensity proportional to emissivity * g^3.
     """
 
+
     disk = np.load(disk_file, allow_pickle=True)
+
+    safe_rmax = check_screen_coverage(
+        disk=disk,
+        outer_radius=outer_radius,
+        radius_index=8,
+    )
+
+    if safe_rmax < outer_radius:
+        raise ValueError(
+            f"The screen does not fully cover r={outer_radius}. "
+            f"It safely covers only r={safe_rmax:.4f}."
+        )
+
 
     # FENRIR output-array locations used in your existing script.
     g = np.asarray(disk[2], dtype=float).ravel()
@@ -177,6 +273,35 @@ def make_fenrir_line_profile(
         )
 
     inner_radius = r_isco(spin)
+ 
+    emiss_file = Path("/deac/phy/cardenasGrp/cougig23/fenrir_reflection/software/fenrir_rt/outputs/emissivity_plots/a0p0_h3p0_N500000_bins_50_mdot/test_corona_test_hist3.npy")
+    em_rho, em_flux = load_emissivity(emiss_file)
+
+    emissivity_rmin = np.min(em_rho)
+    emissivity_rmax = np.max(em_rho)
+
+    print("Disk radial range:")
+    print("   inner radius:", inner_radius)
+    print("   outer radius:", outer_radius)
+
+    print("Emissivity radial range:")
+    print("   minimum:", emissivity_rmin)
+    print("   maximum:", emissivity_rmax)
+
+    #if emissivity_rmax < outer_radius:
+    #    raise ValueError(
+    #        "The emissivity profile does not reach the disk outer radius. "
+    #        f"Emissivity ends at r={emissivity_rmax}, "
+    #        f"but the disk extends to r={outer_radius}. "
+    #        "Use a larger emissivity grid or reduce outer_radius."
+    #   )
+
+    #if emissivity_rmin > inner_radius:
+    #    print(
+    #        "Warning: the emissivity grid begins outside the disk inner radius. "
+    #        f"Emissivity starts at r={emissivity_rmin}, "
+    #        f"while the disk begins at r={inner_radius}."
+    #    )
 
     valid = (
         np.isfinite(g)
@@ -185,6 +310,8 @@ def make_fenrir_line_profile(
         & (g < bins[-1])
         & (radius >= inner_radius)
         & (radius <= outer_radius)
+        & (radius >= emissivity_rmin)
+        & (radius <= emissivity_rmax)
     )
 
     spec_g = g[valid]
@@ -195,17 +322,23 @@ def make_fenrir_line_profile(
             "No FENRIR rays passed the energy and radial cuts."
         )
 
-    # Same radial emissivity as LineAART:
-    #
-    # Sig = 3
-    # R0 = infinity
-    #
-    # epsilon(r) proportional to r^(-3)
-    local_emissivity = spec_radius ** (-q)
+    local_emissivity = np.interp(
+        spec_radius,
+        em_rho,
+        em_flux,
+    )
 
-    # Liouville transformation:
-    # I_observed = g^3 I_emitted
-    weights = local_emissivity * spec_g**3
+    n_side = int(round(np.sqrt(g.size)))
+    pixel_width = img_size / n_side
+    pixel_area = pixel_width**2
+
+    weights = (
+        local_emissivity
+        * spec_g**3
+        * pixel_area
+    )
+
+    #weights = local_emissivity * spec_g**3
 
     hist, _ = np.histogram(
         spec_g,
@@ -235,9 +368,10 @@ def make_fenrir_line_profile(
 fenrir_flux = make_fenrir_line_profile(
     disk_file=fenrir_thin_file,
     spin=a,
-    outer_radius=r_out,
+    outer_radius=30.0,#100.0,#r_out,
     bins=energy_bins,
-    q=3.0,
+    img_size=img_size,
+    q=3.0
 )
 
 
@@ -315,3 +449,12 @@ fig.savefig(outfile, dpi=250)
 plt.close(fig)
 
 print("Saved:", outfile)
+
+#np.savez(
+#    "profile_img80_N2000_mdps.npz",
+#    energy=mid_energy,
+#    flux=fenrir_flux,
+##    img_size=img_size,
+#    n_side=n_side,
+#    safe_rmax=safe_rmax,
+#)
